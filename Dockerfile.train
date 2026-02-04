@@ -1,0 +1,20 @@
+FROM pytorch/pytorch:2.9.1-cuda12.8-cudnn9-runtime
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libjemalloc-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements_train.txt .
+RUN pip install --no-cache-dir -r requirements_train.txt
+
+# jemalloc очень важная часть, иначе произойдёт утечка памяти на линуксе
+ENV LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so 
+ENV MALLOC_CONF=background_thread:true,metadata_thp:auto
+
+ENV HDF5_USE_FILE_LOCKING=FALSE
+
+CMD ["python", "main.py"]

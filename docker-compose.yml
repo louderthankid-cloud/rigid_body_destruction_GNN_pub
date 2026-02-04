@@ -1,0 +1,36 @@
+
+services:
+  generator:
+    build:
+      context: .
+      dockerfile: Dockerfile.blender
+    container_name: my_blender_gen
+    volumes:
+      - .:/app
+    command: blender_orchestra.py --count 10 --workers 2 --server
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    container_name: my_torch_train
+    ipc: host #shm_size: '4gb' #ipc: host #ещё такой вариант (анлимит)
+    deploy: #это только с cuda
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    
+    volumes:
+      - .:/app
+    command: python main.py --mode train
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+      - NO_TQDM=1 

@@ -1,0 +1,17 @@
+FROM linuxserver/blender:version-4.5.1
+
+WORKDIR /app
+
+COPY requirements_blender.txt /tmp/
+
+ENV BPY="/blender/4.5/python/bin/python3.11"
+
+RUN \
+    echo "Using Blender Python at: $BPY" && \
+
+    $BPY -m ensurepip && \
+    $BPY -m pip install --upgrade pip && \
+    $BPY -m pip install -r /tmp/requirements_blender.txt
+
+
+ENTRYPOINT ["python3"]

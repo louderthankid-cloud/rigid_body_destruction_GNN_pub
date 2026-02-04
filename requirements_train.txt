@@ -1,0 +1,8 @@
+numpy
+h5py
+tqdm
+pyqtgraph
+PyQt5
+
+torch_geometric
+PyOpenGL
